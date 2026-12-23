@@ -25,15 +25,13 @@ p{margin:0}
 .brand{display:flex;align-items:center;gap:.55rem;text-decoration:none;font-family:var(--display);font-weight:var(--display-weight,700);font-size:1.05rem;line-height:1.1;min-width:0}
 .brand svg{width:34px;height:34px;flex:none}
 .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.status{margin-left:auto;display:inline-flex;align-items:center;gap:.4rem;font-size:.8rem;font-weight:600;padding:.3rem .65rem;border-radius:99px;background:var(--chip-bg);white-space:nowrap}
-.status i{width:8px;height:8px;border-radius:50%;background:var(--closed,#a33);flex:none}
-.status.open i{background:var(--open,#1f8a4c);box-shadow:0 0 0 0 currentColor;animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(31,138,76,.5)}70%{box-shadow:0 0 0 7px rgba(31,138,76,0)}100%{box-shadow:0 0 0 0 rgba(31,138,76,0)}}
+.bar-cta{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:.5rem 1rem;border-radius:var(--radius-btn,12px);background:var(--accent);color:var(--on-accent);font-weight:700;font-size:.9rem;text-decoration:none;white-space:nowrap}
+.bar-cta:hover{background:var(--accent-deep)}
 .topnav{display:none;gap:1.2rem;font-weight:600;font-size:.95rem}
 .topnav a{text-decoration:none;padding:.4rem 0}
 .topnav a:hover{text-decoration:underline;text-underline-offset:5px}
 .progress{position:absolute;left:0;bottom:-1px;height:3px;width:100%;background:var(--accent);transform-origin:0 50%;transform:scaleX(var(--read,0))}
-@media (min-width:860px){.topnav{display:flex;margin-left:1.5rem}.status{margin-left:auto}}
+@media (min-width:860px){.topnav{display:flex;margin-left:1.5rem}}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.75rem 1.3rem;border-radius:var(--radius-btn,12px);font-weight:700;font-size:1rem;text-decoration:none;border:2px solid transparent;cursor:pointer;font-family:var(--body);transition:transform .2s ease,background-color .2s ease,color .2s ease}
@@ -150,7 +148,7 @@ footer p{max-width:70ch;opacity:.9}
 }
 
 /* Site */
-.topbar .status{background:#2b3460;color:#fbf7ee}.topbar .brand svg rect{fill:#c4392b}
+.topbar .brand svg rect{fill:#c4392b}
 .hero .btn-line{color:#fbf7ee}
 .hero{--p:0}
 .s-star{animation:tw 2.6s ease-in-out infinite}.s-star:nth-child(2n){animation-delay:-1.3s}.s-star:nth-child(3n){animation-delay:-.6s}

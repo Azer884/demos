@@ -46,25 +46,6 @@
   }
   const now = nowKL();
 
-  // Open now pill
-  const pill = document.getElementById('status');
-  if (pill) {
-    const today = C.hours[now.d] || [];
-    const cur = today.find(([a, b]) => now.m >= a && now.m < b);
-    let text;
-    if (cur) { text = `Open now, until ${fmt(cur[1])}`; pill.classList.add('open'); }
-    else {
-      const later = today.find(([a]) => a > now.m);
-      if (later) text = `Opens ${fmt(later[0])} today`;
-      else {
-        for (let i = 1; i <= 7; i++) {
-          const d = (now.d + i) % 7, s = C.hours[d] || [];
-          if (s.length) { text = `Opens ${fmt(s[0][0])} ${i === 1 ? 'tomorrow' : DAYS[d].slice(0, 3)}`; break; }
-        }
-      }
-    }
-    pill.querySelector('b').textContent = text || 'See opening hours';
-  }
   const row = document.querySelector(`.hours tr[data-day="${now.d}"]`);
   if (row) { row.classList.add('today'); row.cells[0].textContent += ' (today)'; }
 
