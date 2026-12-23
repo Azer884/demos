@@ -162,3 +162,5 @@ footer p{max-width:70ch;opacity:.9}
 .steam path{stroke-dasharray:60 200;animation:steam 3.2s linear infinite}
 .steam .s2{animation-delay:-1.1s}.steam .s3{animation-delay:-2.1s}
 @keyframes steam{from{stroke-dashoffset:120;opacity:0}30%{opacity:1}to{stroke-dashoffset:-140;opacity:0}}
+/* Text on the dark selected button and message box must be light */
+#order-form .seg input:checked+span,#order-form .result{color:#fbf7ee}

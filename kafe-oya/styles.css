@@ -159,3 +159,5 @@ footer p{max-width:70ch;opacity:.9}
 .steam path{stroke-dasharray:60 200;animation:steam 3.2s linear infinite}
 .steam .s2{animation-delay:-1.1s}.steam .s3{animation-delay:-2.1s}
 @keyframes steam{from{stroke-dashoffset:120;opacity:0}30%{opacity:1}to{stroke-dashoffset:-140;opacity:0}}
+/* The section is the accent colour, so its main button needs its own */
+.band .btn-main{background:#b2432b}.band .btn-main:hover{background:#8f3420}
