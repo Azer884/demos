@@ -87,7 +87,7 @@
     const f = form.elements;
     let ok = true, first = null;
     const fail = (input, msg) => { setErr(input, msg); ok = false; first = first || input; };
-    if (!f.name.value.trim()) fail(f.name, 'Please add a name for the order.'); else setErr(f.name, '');
+    if (!f.name.value.trim()) fail(f.name, 'Please add your name.'); else setErr(f.name, '');
     if (!f.date.value) fail(f.date, 'Please pick a day.');
     else if (f.date.value < now.iso) fail(f.date, 'Please pick today or a later day.');
     else setErr(f.date, '');
@@ -111,7 +111,7 @@
       if (!f.items.value.trim()) fail(f.items, 'Please list what you would like to order.'); else setErr(f.items, '');
     }
     form.querySelectorAll('[data-extra][data-req] input').forEach(i => {
-      if (!i.value.trim()) fail(i, `Please add your ${i.closest('[data-extra]').dataset.extra.toLowerCase()}.`); else setErr(i, '');
+      if (!i.value.trim()) fail(i, `Please add the ${i.closest('[data-extra]').dataset.extra.toLowerCase()}.`); else setErr(i, '');
     });
     if (!ok) { out.classList.remove('show'); first.focus(); return; }
 

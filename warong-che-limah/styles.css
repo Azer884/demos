@@ -97,7 +97,7 @@ legend{font-weight:700;margin-bottom:.4rem;padding:0}
 .field{display:grid;gap:.35rem}
 .field label{font-weight:700;font-size:.95rem}
 .field .help{font-size:.85rem;color:var(--card-soft)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-items:start}
 input[type=text],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;min-height:48px;padding:.65rem .8rem;border-radius:10px;border:1.5px solid var(--field-line,var(--line));background:var(--field-bg,#fff);color:var(--field-ink,#1b1b1b);font:inherit;font-size:1rem}
 textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--focus,var(--accent));outline-offset:1px;border-color:transparent}
@@ -162,7 +162,7 @@ section[hidden]{display:none}
 .c-roll{animation:c-roll 3s linear infinite}
 @keyframes c-roll{from{transform:translateY(0)}to{transform:translateY(16px)}}
 .c-toast{transform:translateX(calc((1 - var(--p)) * -130px)) rotate(calc((1 - var(--p)) * -12deg));transform-origin:90px 330px}
-.c-cup{transform:translateX(calc((1 - var(--p)) * 110px))}
+.c-cup{transform:translateY(calc((1 - var(--p)) * 36px));opacity:calc(.35 + var(--p) * .65)}
 .brand svg rect{fill:#2f5e57}
 .band .loved li{background:#3b7169;color:#f7eedb}.band .loved li p{color:#e6efea}
 #visit{--band-bg:#efdfbd;--band-ink:#2b1d12;--band-soft:#5a4632}

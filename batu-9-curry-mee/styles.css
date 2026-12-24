@@ -97,7 +97,7 @@ legend{font-weight:700;margin-bottom:.4rem;padding:0}
 .field{display:grid;gap:.35rem}
 .field label{font-weight:700;font-size:.95rem}
 .field .help{font-size:.85rem;color:var(--card-soft)}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;align-items:start}
 input[type=text],input[type=tel],input[type=date],input[type=time],input[type=number],select,textarea{width:100%;min-height:48px;padding:.65rem .8rem;border-radius:10px;border:1.5px solid var(--field-line,var(--line));background:var(--field-bg,#fff);color:var(--field-ink,#1b1b1b);font:inherit;font-size:1rem}
 textarea{min-height:110px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:3px solid var(--focus,var(--accent));outline-offset:1px;border-color:transparent}
@@ -156,7 +156,7 @@ section[hidden]{display:none}
 .hero .btn-main{background:#f2a93b;color:#1f1a14}.hero .btn-main:hover{background:#ffc566}
 .hero .btn-line{color:#fbf3e2}.hero .btn-line:hover{background:rgba(255,255,255,.1)}.hero :focus-visible{outline-color:#f2a93b}
 .hero-tag{margin-top:.8rem;font-weight:700;font-size:.95rem;color:#fbf3e2}
-.b-route{stroke-dasharray:420;stroke-dashoffset:calc(420 - (.15 + var(--p) * .85) * 420)}
+.b-route{stroke-dasharray:14 12;stroke-dashoffset:calc(var(--p) * -156)}
 .b-pin{transform:translateY(calc((1 - var(--p)) * -60px));opacity:calc(.3 + var(--p) * .7)}
 .b-pin > g{animation:b-hop 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center bottom}
 @keyframes b-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
