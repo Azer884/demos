@@ -173,6 +173,7 @@ section[hidden]{display:none}
 .af-grid{display:grid;gap:1rem;margin-top:2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .af-grid figure{margin:0;display:grid;gap:.6rem}
 .af-pair{display:grid;grid-template-columns:1fr 1fr;gap:4px;border-radius:var(--radius-card);overflow:hidden;aspect-ratio:16/10}
+@media (max-width:640px){.af-pair{aspect-ratio:16/7}}
 .af-pair span{display:grid;place-items:end start;padding:.6rem;font-weight:700;font-size:.85rem;border:2px dashed var(--soft);color:var(--soft)}
 .af-pair span:first-child{background:#e3e8ef;border-radius:var(--radius-card) 0 0 var(--radius-card)}
 .af-pair span:last-child{background:#dfe9f8;border-radius:0 var(--radius-card) var(--radius-card) 0}
