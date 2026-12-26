@@ -49,6 +49,141 @@
   const row = document.querySelector(`.hours tr[data-day="${now.d}"]`);
   if (row) { row.classList.add('today'); row.cells[0].textContent += ' (today)'; }
 
+  // Online ordering: a basket that becomes a WhatsApp order the visitor sends themselves.
+  // price: a number in RM once the shop confirms it, null while unknown, 'size' for seafood priced by size.
+  const SHOP = [
+    { group: 'Dulang sets', note: 'More sets go here once the shop sends its menu.', items: [
+      { id: 'dulang', name: 'Nasi dulang', desc: 'Rice on banana leaf with three sambals, masak lemak and ulam.', price: null },
+      { id: 'dulang-sotong', name: 'Nasi dulang with sotong bakar', desc: 'Grilled squid, the standout in reviews.', price: 'size' }
+    ] },
+    { group: 'Also on the menu', note: 'More dishes and drinks go here too.', items: [
+      { id: 'sotong-tepung', name: 'Sotong goreng tepung', desc: 'Battered fried squid.', price: 'size' },
+      { id: 'tilapia', name: 'Ikan tilapia', desc: 'A favourite in the reviews.', price: 'size' },
+      { id: 'ganja', name: 'Nasi ganja', desc: 'A rice dish many reviewers order.', price: null },
+      { id: 'shake', name: 'Coconut shake', desc: 'The drink reviewers mention.', price: null }
+    ] }
+  ];
+  const ITEMS = SHOP.flatMap(g => g.items);
+  const qty = {};
+  const rm = n => 'RM' + n.toFixed(2);
+  const priceTag = it => it.price === 'size' ? 'Harga ikut saiz' : typeof it.price === 'number' ? rm(it.price) : 'RM ––';
+  const shopMenu = document.getElementById('shop-menu');
+  if (shopMenu) {
+    shopMenu.innerHTML = SHOP.map(g => `<div class="shop-group"><h3>${g.group}</h3><ul>${g.items.map(it => `
+      <li class="shop-item" data-id="${it.id}">
+        <span class="si-text"><b>${it.name}</b><small>${it.desc}</small><span class="price${typeof it.price === 'number' ? ' known' : ''}${it.price === 'size' ? ' size' : ''}"${it.price === null ? ' title="Price to confirm with the owner"' : ''}>${priceTag(it)}</span></span>
+        <span class="stepper" role="group" aria-label="${it.name}, how many">
+          <button type="button" class="st-minus" aria-label="One less ${it.name}" disabled>−</button>
+          <output aria-live="polite">0</output>
+          <button type="button" class="st-plus" aria-label="One more ${it.name}">+</button>
+        </span>
+      </li>`).join('')}</ul><p class="note-ph">${g.note}</p></div>`).join('');
+
+    const lines = document.getElementById('basket-lines');
+    const empty = document.getElementById('basket-empty');
+    const totalRow = document.getElementById('basket-total');
+    const sum = document.getElementById('basket-sum');
+    const help = document.getElementById('basket-help');
+    const sform = document.getElementById('shop-form');
+    const bar = document.getElementById('cart-bar');
+    const count = document.getElementById('cart-count');
+    const oResult = document.getElementById('o-result');
+    const oPre = oResult.querySelector('pre');
+    const oSend = oResult.querySelector('a[data-wa]');
+    const ses = sform.elements;
+    ses.odate.min = now.iso; ses.odate.value = now.iso;
+
+    function totals() {
+      const chosen = ITEMS.filter(it => qty[it.id] > 0);
+      const known = chosen.filter(it => typeof it.price === 'number');
+      const open = chosen.filter(it => typeof it.price !== 'number');
+      return { chosen, n: chosen.reduce((a, it) => a + qty[it.id], 0), sum: known.reduce((a, it) => a + it.price * qty[it.id], 0), known: known.length, open: open.length, size: chosen.some(it => it.price === 'size') };
+    }
+    function render() {
+      const t = totals();
+      shopMenu.querySelectorAll('.shop-item').forEach(li => {
+        const q = qty[li.dataset.id] || 0;
+        li.querySelector('output').textContent = q;
+        li.querySelector('.st-minus').disabled = q === 0;
+        li.classList.toggle('picked', q > 0);
+      });
+      lines.innerHTML = t.chosen.map(it => `<li><span>${qty[it.id]} × ${it.name}</span><span>${typeof it.price === 'number' ? rm(it.price * qty[it.id]) : it.price === 'size' ? 'ikut saiz' : 'RM ––'}</span></li>`).join('');
+      const has = t.n > 0;
+      empty.hidden = has; totalRow.hidden = !has; help.hidden = !has; sform.hidden = !has;
+      if (!has) oResult.classList.remove('show');
+      if (t.open && t.known) sum.textContent = rm(t.sum) + ' + items the shop prices';
+      else if (t.open) sum.textContent = 'Confirmed by the shop';
+      else sum.textContent = rm(t.sum);
+      help.textContent = t.size ? 'Seafood is priced by size, so the restaurant confirms the final price with you on WhatsApp.' : t.open ? 'The restaurant confirms the final price with you on WhatsApp.' : 'Pay in cash when you collect or eat.';
+      count.textContent = t.n === 1 ? '1 item' : `${t.n} items`;
+      bar.hidden = !has;
+    }
+    shopMenu.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      const id = b.closest('.shop-item').dataset.id;
+      qty[id] = Math.max(0, Math.min(30, (qty[id] || 0) + (b.classList.contains('st-plus') ? 1 : -1)));
+      oResult.classList.remove('show');
+      render();
+    });
+    // Hide the floating bar while the basket itself is on screen
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => es.forEach(e => document.body.classList.toggle('basket-in-view', e.isIntersecting)), { threshold: 0.15 }).observe(document.getElementById('basket'));
+    }
+    sform.querySelectorAll('input[name=how]').forEach(r => r.addEventListener('change', () => {
+      document.getElementById('o-time-label').textContent = r.value === 'dinein' && r.checked ? 'Arrival time' : 'Pickup time';
+      oResult.classList.remove('show');
+    }));
+    sform.addEventListener('input', e => { const box = document.getElementById(e.target.id + '-err'); if (box) { box.textContent = ''; e.target.removeAttribute('aria-invalid'); } });
+
+    function oErr(input, msg) {
+      const box = document.getElementById(input.id + '-err');
+      box.textContent = msg || '';
+      if (msg) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+    }
+    sform.addEventListener('submit', e => {
+      e.preventDefault();
+      const t = totals();
+      let first = null;
+      const fail = (i, m) => { oErr(i, m); first = first || i; };
+      if (!ses.oname.value.trim()) fail(ses.oname, 'Please add your name.'); else oErr(ses.oname, '');
+      const day = ses.odate.value ? new Date(ses.odate.value + 'T12:00:00').getDay() : now.d;
+      const slots = C.hours[day] || [];
+      if (!ses.odate.value) fail(ses.odate, 'Please pick a day.');
+      else if (ses.odate.value < now.iso) fail(ses.odate, 'Please pick today or a later day.');
+      else if (!slots.length) fail(ses.odate, `We are closed on ${DAYS[day]}s. Please pick another day.`);
+      else oErr(ses.odate, '');
+      if (!ses.otime.value) fail(ses.otime, 'Please pick a time.');
+      else {
+        const [hh, mi] = ses.otime.value.split(':').map(Number), tm = hh * 60 + mi;
+        if (ses.odate.value === now.iso && tm < now.m) fail(ses.otime, 'That time has already passed today.');
+        else if (slots.length && !slots.some(([a, b]) => tm >= a && tm <= b - 15)) fail(ses.otime, `Please pick a time when we are open: ${slots.map(([a, b]) => fmt(a) + ' to ' + fmt(b)).join(' and ')}.`);
+        else oErr(ses.otime, '');
+      }
+      if (first) { oResult.classList.remove('show'); first.focus(); return; }
+      const how = (sform.querySelector('input[name=how]:checked') || {}).value;
+      const nice = new Date(ses.odate.value + 'T12:00:00').toLocaleDateString('ms-MY', { weekday: 'long', day: 'numeric', month: 'long' });
+      const [hh, mi] = ses.otime.value.split(':').map(Number);
+      const msg = [
+        `Assalamualaikum ${C.name}, saya nak buat pesanan.`, '',
+        `Nama: ${ses.oname.value.trim()}`,
+        `Cara: ${how === 'dinein' ? 'Makan di kedai' : 'Bungkus (ambil sendiri)'}`,
+        `${how === 'dinein' ? 'Sampai' : 'Ambil'}: ${nice}, ${fmt(hh * 60 + mi)}`, '',
+        'Pesanan:',
+        ...t.chosen.map(it => `${qty[it.id]} x ${it.name}${it.price === 'size' ? ' (harga ikut saiz, mohon sahkan)' : typeof it.price === 'number' ? ' - ' + rm(it.price * qty[it.id]) : ''}`), '',
+        `Jumlah: ${t.open ? (t.known ? rm(t.sum) + ' + harga yang kedai sahkan' : 'mohon kedai sahkan') : rm(t.sum)}`
+      ];
+      if (ses.onote.value.trim()) msg.push(`Nota: ${ses.onote.value.trim()}`);
+      msg.push('', 'Bayar tunai di kedai.', 'Dihantar dari website');
+      const text = msg.join('\n');
+      oPre.textContent = text;
+      oSend.href = `https://wa.me/${C.wa}?text=${encodeURIComponent(text)}`;
+      oResult.classList.add('show');
+      oResult.querySelector('h3').focus();
+    });
+    oResult.querySelector('.o-edit').addEventListener('click', () => { oResult.classList.remove('show'); document.getElementById('shop-menu').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+    render();
+  }
+
   // Order and booking form: builds a WhatsApp message the visitor sends themselves
   const form = document.getElementById('order-form');
   if (!form) return;
