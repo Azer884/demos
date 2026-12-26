@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Order at your table | Nasi Dulang Daun Pisang (demo)</title>
+<title>Order from your table | Nasi Dulang Daun Pisang (demo)</title>
 <meta name="theme-color" content="#1f4d2b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="../styles.css?v=5">
-<link rel="stylesheet" href="table.css?v=2">
+<link rel="stylesheet" href="table.css?v=3">
 </head>
 <body class="tbl">
 <header class="topbar">
@@ -40,25 +40,7 @@
       <div class="basket-total"><span data-i18n="total">Total</span><strong id="t-sum"></strong></div>
       <p class="basket-help" id="t-help"></p>
       <div class="field"><label for="t-note" data-i18n="noteLabel">Note for the kitchen, if any</label><input id="t-note" type="text" data-i18n-ph="notePh" placeholder="Less spicy, extra ulam"></div>
-      <button class="btn btn-main wide" type="button" data-go="pay" data-i18n="toPay">Continue to payment</button>
-    </div>
-  </section>
-
-  <section class="view" id="v-pay" hidden aria-labelledby="pay-title">
-    <div class="wrap narrow">
-      <button class="back" type="button" data-go="cart" data-i18n="backOrder">← Your order</button>
-      <h1 id="pay-title" tabindex="-1" data-i18n="pay">Pay</h1>
-      <div class="demo-pay" role="note" data-i18n="demoPay"><b>Demo: no real payment.</b></div>
-      <div class="pay-total"><span data-i18n="amountDue">Amount to pay</span><strong id="p-sum"></strong></div>
-      <fieldset class="pay-opts"><legend data-i18n="payMethod">Payment method</legend>
-        <label class="pay-opt"><input type="radio" name="pay" value="duitnow" checked><span><b>DuitNow QR</b><small data-i18n="dnSub">Scan with any banking or e-wallet app</small></span></label>
-        <label class="pay-opt"><input type="radio" name="pay" value="fpx"><span><b>FPX</b><small data-i18n="fpxSub">Online banking</small></span></label>
-        <label class="pay-opt"><input type="radio" name="pay" value="card"><span><b data-i18n="card">Debit or credit card</b><small data-i18n="cardSub">Visa or Mastercard</small></span></label>
-      </fieldset>
-      <div class="pay-panel" id="pp-duitnow"><div class="fake-qr" aria-hidden="true"><svg viewBox="0 0 120 120"><rect width="120" height="120" rx="10" fill="#fff"/><g fill="#1d2a1c"><rect x="10" y="10" width="28" height="28" rx="4"/><rect x="82" y="10" width="28" height="28" rx="4"/><rect x="10" y="82" width="28" height="28" rx="4"/></g><g fill="#fff"><rect x="16" y="16" width="16" height="16" rx="2"/><rect x="88" y="16" width="16" height="16" rx="2"/><rect x="16" y="88" width="16" height="16" rx="2"/></g><g fill="#1d2a1c"><rect x="21" y="21" width="6" height="6"/><rect x="93" y="21" width="6" height="6"/><rect x="21" y="93" width="6" height="6"/></g><rect x="34" y="50" width="52" height="20" rx="4" fill="#b23a1f"/><text x="60" y="64" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#fff">DEMO</text></svg></div><p data-i18n="dnPanel">In the real version, a DuitNow QR for this amount appears here.</p></div>
-      <div class="pay-panel" id="pp-fpx" hidden><p data-i18n="fpxPanel"></p></div>
-      <div class="pay-panel" id="pp-card" hidden><p data-i18n="cardPanel"></p></div>
-      <button class="btn btn-main wide" type="button" id="pay-btn" data-i18n="payBtn">Pay (demo)</button>
+      <button class="btn btn-main wide" type="button" id="send-btn" data-i18n="toPay">Send order to kitchen</button>
     </div>
   </section>
 
@@ -67,8 +49,9 @@
       <svg class="done-tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#3f8a46"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <h1 id="done-title" tabindex="-1" data-i18n="received">Order received</h1>
       <p class="intro" id="d-intro"></p>
-      <div class="demo-pay" role="note" data-i18n="demoDone"><b>Demo: no real payment.</b></div>
-      <ol class="track" id="d-track" data-i18n-aria="orderStatus" aria-label="Order status"><li data-s="baru" data-i18n="s_baru">Received</li><li data-s="masak" data-i18n="s_masak">Being prepared</li><li data-s="siap" data-i18n="s_siap">Served</li></ol>
+      <div class="demo-pay" role="note" data-i18n="payLater"><b>Pay at the cashier after your meal.</b></div>
+      <div class="bill-box" id="d-bill" hidden><span data-i18n="billTotal">Your bill</span><strong id="d-bill-sum"></strong><small id="d-bill-note"></small></div>
+      <ol class="track" id="d-track" data-i18n-aria="orderStatus" aria-label="Order status"><li data-s="baru" data-i18n="s_baru">Received</li><li data-s="masak" data-i18n="s_masak">Being prepared</li><li data-s="siap" data-i18n="s_siap">Served</li><li data-s="bil" data-i18n="s_bil">Bill ready</li><li data-s="bayar" data-i18n="s_bayar">Paid at cashier</li></ol>
       <p class="basket-help" data-i18n="trackHelp"></p>
       <button class="btn btn-line wide" type="button" id="again" data-i18n="again">Order more</button>
     </div>
@@ -79,10 +62,11 @@
 <footer>
   <div class="wrap">
     <strong>Unofficial website demo</strong>
-    <p>This is a design proposal made for Nasi Dulang Daun Pisang Bangi • Al Mubarakah. It is not their official website and is not run by them. No real orders or payments are processed. Prices are placeholders to confirm with the owner.</p>
+    <p>This is a design proposal made for Nasi Dulang Daun Pisang Bangi • Al Mubarakah. It is not their official website and is not run by them. No real orders or payments are processed. Payment happens at the cashier after the meal. Prices are placeholders to confirm with the owner.</p>
+    <p class="ver">Version: cashier-flow-v2</p>
   </div>
 </footer>
-<script src="i18n.js?v=1" defer></script>
-<script src="table.js?v=2" defer></script>
+<script src="i18n.js?v=2" defer></script>
+<script src="table.js?v=3" defer></script>
 </body>
 </html>

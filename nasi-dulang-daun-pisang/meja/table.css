@@ -83,3 +83,26 @@
 .qr-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
 @media (max-width:440px){.tbl .brand span{display:none}}
 @media print{.lang-btn{display:none}}
+/* cashier-flow-v2 */
+.ver{font-size:.78rem;opacity:.7}
+.track{grid-template-columns:1fr;gap:0;text-align:left;max-width:340px;margin-inline:auto}
+.track li{padding:.45rem 0 .45rem 2.6rem;min-height:40px;display:flex;align-items:center;font-size:.95rem}
+.track li::before{left:0;top:50%;transform:translateY(-50%)}
+.track li+li::after{content:"";position:absolute;left:14px;top:-6px;height:12px;width:2px;background:var(--line)}
+.bill-box{display:grid;gap:.2rem;justify-items:center;margin-top:1rem;padding:1rem 1.2rem;border-radius:16px;background:var(--card-bg);border:2px solid #3f8a46;width:100%}
+.bill-box span{font-weight:700;color:var(--soft)}
+.bill-box strong{font-family:var(--display);font-size:2rem;font-weight:400}
+.bill-box small{color:var(--soft)}
+.k-card.s-bil{border-left-color:#2f6b3a}
+.k-card.s-bayar{border-left-color:#8a8f80;opacity:.75}
+.k-card.s-siap{border-left-color:#d4631f;opacity:1}
+.k-bill{padding:0;border:0;background:none;border-radius:0;gap:.6rem}
+.k-bill-title{font-weight:800}
+.k-line{display:grid;gap:.35rem;padding:.55rem 0;border-bottom:1px solid var(--line)}
+.k-line em{color:#2f6b3a;font-size:.85rem;font-style:normal;font-weight:700}
+.k-in{display:flex;align-items:center;gap:.6rem;justify-content:space-between}
+.k-in-label{font-size:.85rem;color:var(--soft);font-weight:600}
+.k-in input{max-width:130px;min-height:44px;text-align:right}
+.k-bill-sum{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:700}
+.k-bill-sum strong{font-size:1.15rem}
+.k-amt{color:var(--soft);font-variant-numeric:tabular-nums;margin-left:.3rem}

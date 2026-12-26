@@ -59,7 +59,7 @@
       li.classList.toggle('picked', q > 0);
     });
     $('t-lines').innerHTML = tt.chosen.map(it => `<li><span>${qty[it.id]} × ${it.name}</span><span>${typeof it.price === 'number' ? rm(it.price * qty[it.id]) : it.price === 'size' ? t('bySizeShort') : 'RM ––'}</span></li>`).join('');
-    $('t-sum').textContent = $('p-sum').textContent = sumText(tt);
+    $('t-sum').textContent = sumText(tt);
     $('t-help').textContent = tt.size ? t('helpSize') : t('helpPay');
     $('t-count').textContent = tt.n + ' ' + (tt.n === 1 ? t('item') : t('items'));
     $('t-bar').hidden = !(tt.n > 0 && current === 'menu');
@@ -72,7 +72,7 @@
   });
 
   function go(v) {
-    if ((v === 'cart' || v === 'pay') && totals().n === 0) v = 'menu';
+    if (v === 'cart' && totals().n === 0) v = 'menu';
     current = v;
     document.querySelectorAll('.view').forEach(s => { s.hidden = s.id !== 'v-' + v; });
     window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -82,10 +82,6 @@
   document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
   $('t-bar').addEventListener('click', e => { e.preventDefault(); go('cart'); });
 
-  document.querySelectorAll('input[name=pay]').forEach(r => r.addEventListener('change', () => {
-    ['duitnow', 'fpx', 'card'].forEach(k => { $('pp-' + k).hidden = k !== r.value || !r.checked; });
-  }));
-
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
   function doneIntro() {
@@ -93,34 +89,38 @@
     $('d-intro').innerHTML = t('doneIntro').replace('{id}', '#' + lastId).replace('{table}', table || t('demoWord'));
   }
 
-  const payBtn = $('pay-btn');
-  payBtn.addEventListener('click', () => {
+  const sendBtn = $('send-btn');
+  sendBtn.addEventListener('click', () => {
     const tt = totals(); if (!tt.n) return go('menu');
-    payBtn.disabled = true; payBtn.textContent = t('paying');
+    sendBtn.disabled = true; sendBtn.textContent = t('paying');
     setTimeout(() => {
       const list = load();
       const id = 'A' + String(101 + list.reduce((m, o) => Math.max(m, parseInt(String(o.id).slice(1), 10) - 100 || 0), 0));
-      const method = (document.querySelector('input[name=pay]:checked') || {}).value;
-      list.push({ id, table: table || 'Demo', at: Date.now(), status: 'baru', method, note: $('t-note').value.trim(),
-        sum: tt.sum, known: tt.known, open: tt.open,
-        items: tt.chosen.map(it => ({ name: it.name, qty: qty[it.id], size: it.price === 'size' })) });
+      list.push({ id, table: table || 'Demo', at: Date.now(), status: 'baru', note: $('t-note').value.trim(),
+        items: tt.chosen.map(it => ({ name: it.name, qty: qty[it.id], size: it.price === 'size', price: typeof it.price === 'number' ? it.price * qty[it.id] : null })) });
       save(list);
       lastId = id; doneIntro();
-      payBtn.disabled = false; payBtn.textContent = t('payBtn');
+      sendBtn.disabled = false; sendBtn.textContent = t('toPay');
       ITEMS.forEach(it => { qty[it.id] = 0; }); $('t-note').value = '';
       track(); go('done');
-    }, reduce ? 200 : 1400);
+    }, reduce ? 200 : 900);
   });
 
-  const ORDER = ['baru', 'masak', 'siap'];
+  const ORDER = ['baru', 'masak', 'siap', 'bil', 'bayar'];
   function track() {
     const o = load().find(x => x.id === lastId); if (!o) return;
     const at = ORDER.indexOf(o.status);
     $('d-track').querySelectorAll('li').forEach((li, i) => { li.classList.toggle('done', i <= at); li.classList.toggle('now', i === at); });
+    const billed = typeof o.bill === 'number' && at >= 3;
+    $('d-bill').hidden = !billed;
+    if (billed) {
+      $('d-bill-sum').textContent = rm(o.bill);
+      $('d-bill-note').textContent = o.status === 'bayar' ? t('s_bayar') : t('billAtCashier').replace('{id}', '#' + o.id);
+    }
   }
   addEventListener('storage', e => { if (e.key === KEY) track(); });
   setInterval(track, 2500);
   $('again').addEventListener('click', () => go('menu'));
-  document.addEventListener('langchange', () => { drawMenu(); labels(); doneIntro(); render(); });
+  document.addEventListener('langchange', () => { drawMenu(); labels(); doneIntro(); track(); render(); });
   drawMenu(); labels(); render();
 })();
