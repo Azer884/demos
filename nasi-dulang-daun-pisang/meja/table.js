@@ -1,18 +1,19 @@
 (() => {
   // Demo table ordering. Orders are kept in this browser's localStorage; nothing is sent anywhere.
   document.documentElement.classList.remove('no-js');
+  const t = k => window.NDP.t(k);
   const KEY = 'ndp-demo-orders';
   // price: number in RM once the shop confirms it, null while unknown, 'size' for seafood priced by size
   const MENU = [
-    { group: 'Set dulang', items: [
-      { id: 'dulang', name: 'Nasi dulang', desc: 'Nasi atas daun pisang dengan tiga sambal, masak lemak dan ulam.', price: null },
-      { id: 'dulang-sotong', name: 'Nasi dulang sotong bakar', desc: 'Sotong bakar, paling banyak dipuji dalam review.', price: 'size' }
+    { group: 'groupSets', items: [
+      { id: 'dulang', name: 'Nasi dulang', desc: 'd_dulang', price: null },
+      { id: 'dulang-sotong', name: 'Nasi dulang sotong bakar', desc: 'd_sotong', price: 'size' }
     ] },
-    { group: 'Lauk dan minuman', items: [
-      { id: 'sotong-tepung', name: 'Sotong goreng tepung', desc: 'Sotong goreng bersalut tepung.', price: 'size' },
-      { id: 'tilapia', name: 'Ikan tilapia', desc: 'Antara kegemaran pelanggan.', price: 'size' },
-      { id: 'ganja', name: 'Nasi ganja', desc: 'Hidangan nasi yang ramai pesan.', price: null },
-      { id: 'shake', name: 'Coconut shake', desc: 'Minuman yang selalu disebut.', price: null }
+    { group: 'groupMore', items: [
+      { id: 'sotong-tepung', name: 'Sotong goreng tepung', desc: 'd_tepung', price: 'size' },
+      { id: 'tilapia', name: 'Ikan tilapia', desc: 'd_tilapia', price: 'size' },
+      { id: 'ganja', name: 'Nasi ganja', desc: 'd_ganja', price: null },
+      { id: 'shake', name: 'Coconut shake', desc: 'd_shake', price: null }
     ] }
   ];
   const ITEMS = MENU.flatMap(g => g.items);
@@ -22,42 +23,46 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const raw = new URLSearchParams(location.search).get('meja') || '';
-  const table = /^[A-Za-z0-9-]{1,6}$/.test(raw) ? raw.toUpperCase() : 'Demo';
-  $('table-tag').textContent = table === 'Demo' ? 'Meja demo' : 'Meja ' + table;
-  $('table-num').textContent = table === 'Demo' ? '(demo)' : table;
+  const table = /^[A-Za-z0-9-]{1,6}$/.test(raw) ? raw.toUpperCase() : null;
+  let current = 'menu', lastId = null;
 
-  const tag = it => it.price === 'size' ? 'Harga ikut saiz' : typeof it.price === 'number' ? rm(it.price) : 'RM ––';
-  $('t-menu').innerHTML = MENU.map(g => `<div class="shop-group"><h3>${g.group}</h3><ul>${g.items.map(it => `
-    <li class="shop-item" data-id="${it.id}">
-      <span class="si-text"><b>${it.name}</b><small>${it.desc}</small><span class="price${it.price === 'size' ? ' size' : ''}${typeof it.price === 'number' ? ' known' : ''}">${tag(it)}</span></span>
-      <span class="stepper" role="group" aria-label="${it.name}, berapa">
-        <button type="button" class="st-minus" aria-label="Kurang satu ${it.name}" disabled>−</button>
-        <output aria-live="polite">0</output>
-        <button type="button" class="st-plus" aria-label="Tambah satu ${it.name}">+</button>
-      </span>
-    </li>`).join('')}</ul></div>`).join('');
-
+  function drawMenu() {
+    const tag = it => it.price === 'size' ? t('bySize') : typeof it.price === 'number' ? rm(it.price) : 'RM ––';
+    $('t-menu').innerHTML = MENU.map(g => `<div class="shop-group"><h3>${t(g.group)}</h3><ul>${g.items.map(it => `
+      <li class="shop-item" data-id="${it.id}">
+        <span class="si-text"><b>${it.name}</b><small>${t(it.desc)}</small><span class="price${it.price === 'size' ? ' size' : ''}${typeof it.price === 'number' ? ' known' : ''}">${tag(it)}</span></span>
+        <span class="stepper" role="group" aria-label="${it.name}, ${t('howMany')}">
+          <button type="button" class="st-minus" aria-label="${t('oneLess')} ${it.name}" disabled>−</button>
+          <output aria-live="polite">0</output>
+          <button type="button" class="st-plus" aria-label="${t('oneMore')} ${it.name}">+</button>
+        </span>
+      </li>`).join('')}</ul></div>`).join('');
+  }
+  function labels() {
+    $('table-tag').textContent = table ? t('table') + ' ' + table : t('tableDemo');
+    $('table-num').textContent = table || '(' + t('demoWord') + ')';
+  }
   function totals() {
     const chosen = ITEMS.filter(it => qty[it.id] > 0);
     const known = chosen.filter(it => typeof it.price === 'number');
     return { chosen, n: chosen.reduce((a, it) => a + qty[it.id], 0), sum: known.reduce((a, it) => a + it.price * qty[it.id], 0),
       open: chosen.length - known.length, known: known.length, size: chosen.some(it => it.price === 'size') };
   }
-  const sumText = t => t.open ? (t.known ? rm(t.sum) + ' + harga disahkan' : 'RM –– (demo)') : rm(t.sum);
+  const sumText = tt => tt.open ? (tt.known ? rm(tt.sum) + ' ' + t('priceConfirmed') : 'RM –– (' + t('demoWord') + ')') : rm(tt.sum);
 
   function render() {
-    const t = totals();
+    const tt = totals();
     document.querySelectorAll('.shop-item').forEach(li => {
       const q = qty[li.dataset.id] || 0;
       li.querySelector('output').textContent = q;
       li.querySelector('.st-minus').disabled = q === 0;
       li.classList.toggle('picked', q > 0);
     });
-    $('t-lines').innerHTML = t.chosen.map(it => `<li><span>${qty[it.id]} × ${it.name}</span><span>${typeof it.price === 'number' ? rm(it.price * qty[it.id]) : it.price === 'size' ? 'ikut saiz' : 'RM ––'}</span></li>`).join('');
-    $('t-sum').textContent = $('p-sum').textContent = sumText(t);
-    $('t-help').textContent = t.size ? 'Sotong dan ikan ikut saiz: staf datang ke meja untuk sahkan saiz dan harga sebelum dimasak.' : 'Bayar sekarang, dan pesanan terus masuk ke dapur.';
-    $('t-count').textContent = t.n + ' item';
-    $('t-bar').hidden = !(t.n > 0 && current === 'menu');
+    $('t-lines').innerHTML = tt.chosen.map(it => `<li><span>${qty[it.id]} × ${it.name}</span><span>${typeof it.price === 'number' ? rm(it.price * qty[it.id]) : it.price === 'size' ? t('bySizeShort') : 'RM ––'}</span></li>`).join('');
+    $('t-sum').textContent = $('p-sum').textContent = sumText(tt);
+    $('t-help').textContent = tt.size ? t('helpSize') : t('helpPay');
+    $('t-count').textContent = tt.n + ' ' + (tt.n === 1 ? t('item') : t('items'));
+    $('t-bar').hidden = !(tt.n > 0 && current === 'menu');
   }
   $('t-menu').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
@@ -66,7 +71,6 @@
     render();
   });
 
-  let current = 'menu';
   function go(v) {
     if ((v === 'cart' || v === 'pay') && totals().n === 0) v = 'menu';
     current = v;
@@ -84,22 +88,25 @@
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
-  let lastId = null;
+  function doneIntro() {
+    if (!lastId) return;
+    $('d-intro').innerHTML = t('doneIntro').replace('{id}', '#' + lastId).replace('{table}', table || t('demoWord'));
+  }
 
   const payBtn = $('pay-btn');
   payBtn.addEventListener('click', () => {
-    const t = totals(); if (!t.n) return go('menu');
-    payBtn.disabled = true; payBtn.textContent = 'Memproses (demo)…';
+    const tt = totals(); if (!tt.n) return go('menu');
+    payBtn.disabled = true; payBtn.textContent = t('paying');
     setTimeout(() => {
       const list = load();
-      const id = 'A' + String(100 + (list.length % 900) + 1);
+      const id = 'A' + String(101 + list.reduce((m, o) => Math.max(m, parseInt(String(o.id).slice(1), 10) - 100 || 0), 0));
       const method = (document.querySelector('input[name=pay]:checked') || {}).value;
-      list.push({ id, table, at: Date.now(), status: 'baru', method, note: $('t-note').value.trim(), total: sumText(t),
-        items: t.chosen.map(it => ({ name: it.name, qty: qty[it.id], size: it.price === 'size' })) });
+      list.push({ id, table: table || 'Demo', at: Date.now(), status: 'baru', method, note: $('t-note').value.trim(),
+        sum: tt.sum, known: tt.known, open: tt.open,
+        items: tt.chosen.map(it => ({ name: it.name, qty: qty[it.id], size: it.price === 'size' })) });
       save(list);
-      lastId = id;
-      $('d-id').textContent = '#' + id; $('d-table').textContent = table === 'Demo' ? 'demo' : table;
-      payBtn.disabled = false; payBtn.textContent = 'Bayar (demo)';
+      lastId = id; doneIntro();
+      payBtn.disabled = false; payBtn.textContent = t('payBtn');
       ITEMS.forEach(it => { qty[it.id] = 0; }); $('t-note').value = '';
       track(); go('done');
     }, reduce ? 200 : 1400);
@@ -114,5 +121,6 @@
   addEventListener('storage', e => { if (e.key === KEY) track(); });
   setInterval(track, 2500);
   $('again').addEventListener('click', () => go('menu'));
-  render();
+  document.addEventListener('langchange', () => { drawMenu(); labels(); doneIntro(); render(); });
+  drawMenu(); labels(); render();
 })();
