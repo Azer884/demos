@@ -1,0 +1,79 @@
+/* QR table ordering, kitchen screen and QR cards (demo) */
+.tbl .topbar .wrap{justify-content:space-between}
+.table-tag{display:inline-flex;align-items:center;min-height:40px;padding:.35rem .9rem;border-radius:999px;background:#1f4d2b;color:#fbf6e9;font-weight:800;font-size:.95rem;white-space:nowrap}
+.demo-strip{background:#fff4d6;border-bottom:1.5px solid #e2b54a;color:#3d2f08;font-size:.9rem;padding:.55rem 1.25rem;text-align:center;line-height:1.4}
+.tbl section{padding-block:clamp(1.8rem,5vw,3rem) clamp(5rem,10vw,6rem)}
+.tbl h1{font-size:clamp(2rem,8vw,3rem);text-wrap:balance}
+.kicker{font-weight:700;color:var(--accent-text);font-size:.95rem;margin-bottom:.4rem}
+.narrow{max-width:560px}
+.tbl .shop-menu{margin-top:1.6rem;max-width:720px}
+.tbl .note-ph{max-width:720px}
+.back{border:0;background:none;color:var(--accent-text);font:700 1rem var(--body);padding:.6rem 0;min-height:44px;cursor:pointer;margin-bottom:.6rem}
+.wide{width:100%;margin-top:1.2rem}
+.basket-lines.big{margin-top:1.3rem}
+.basket-lines.big li{padding:.5rem 0;border-bottom:1px solid var(--line);font-size:1.02rem}
+.tbl .basket-total{margin-top:.6rem}
+.tbl .basket-help{margin-top:.6rem}
+.tbl .field{margin-top:1.2rem}
+.demo-pay{margin-top:1rem;padding:.8rem 1rem;border-radius:12px;background:#fff4d6;border:1.5px solid #e2b54a;color:#3d2f08;font-size:.92rem;line-height:1.5}
+.pay-total{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin-top:1.2rem;padding:1rem 1.1rem;border-radius:14px;background:var(--card-bg);border:1px solid var(--line);font-weight:700}
+.pay-total strong{font-size:1.2rem;text-align:right}
+.pay-opts{margin-top:1.2rem;gap:.6rem}
+.pay-opt{position:relative;display:block;cursor:pointer}
+.pay-opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.pay-opt>span{display:block;padding:.85rem 1rem .85rem 3rem;border-radius:14px;border:2px solid var(--line);background:var(--card-bg);transition:border-color .2s,background-color .2s;position:relative}
+.pay-opt>span::before{content:"";position:absolute;left:1rem;top:50%;width:20px;height:20px;margin-top:-10px;border-radius:50%;border:2px solid var(--soft);background:#fff}
+.pay-opt input:checked+span{border-color:var(--accent);background:color-mix(in srgb,var(--chip-bg) 60%,#fff)}
+.pay-opt input:checked+span::before{border-color:var(--accent);box-shadow:inset 0 0 0 4px #fff;background:var(--accent)}
+.pay-opt input:focus-visible+span{outline:3px solid var(--accent);outline-offset:2px}
+.pay-opt b{display:block}
+.pay-opt small{display:block;color:var(--soft);font-size:.88rem}
+.pay-panel{margin-top:1rem;display:grid;gap:.8rem;justify-items:center;text-align:center;color:var(--soft);font-size:.92rem}
+.fake-qr{width:170px;padding:10px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.done-wrap{text-align:center;justify-items:center;display:grid}
+.done-wrap .intro{margin-inline:auto}
+.done-tick{width:76px;height:76px;margin-bottom:1rem;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.track{list-style:none;padding:0;margin:1.4rem 0 .4rem;display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;width:100%;counter-reset:s}
+.track li{position:relative;padding-top:2.4rem;font-size:.85rem;font-weight:700;color:var(--soft);line-height:1.3}
+.track li::before{counter-increment:s;content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:var(--soft);font-weight:800}
+.track li.done{color:var(--ink)}
+.track li.done::before{background:#3f8a46;color:#fff;content:"✓"}
+.track li.now::before{box-shadow:0 0 0 5px color-mix(in srgb,#3f8a46 25%,transparent)}
+.tbl .cart-bar{display:flex}
+/* Kitchen */
+.k-filter{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1.4rem}
+.k-filter button{min-height:44px;padding:.4rem 1rem;border-radius:999px;border:2px solid var(--line);background:var(--card-bg);font:700 .95rem var(--body);color:var(--ink);cursor:pointer}
+.k-filter button.on{border-color:var(--accent);background:var(--chip-bg)}
+.k-list{display:grid;gap:1rem;margin-top:1.2rem}
+.k-card{background:var(--card-bg);border:1px solid var(--line);border-left:6px solid #e2b54a;border-radius:16px;padding:1rem 1.1rem;display:grid;gap:.6rem;animation:pop .35s ease both}
+.k-card.s-masak{border-left-color:var(--accent)}
+.k-card.s-siap{border-left-color:#3f8a46;opacity:.8}
+.k-card header{display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+.k-table{font-family:var(--display);font-size:1.5rem}
+.k-id{color:var(--soft);font-weight:700}
+.k-status{margin-left:auto;font-size:.85rem;font-weight:800;padding:.2rem .6rem;border-radius:999px;background:var(--chip-bg)}
+.k-card ul{margin:0;padding-left:1.1rem}
+.k-card li{margin:.15rem 0}
+.k-card em{color:#2f6b3a;font-size:.88rem;font-style:normal;font-weight:700}
+.k-note{font-weight:600}
+.k-meta{color:var(--soft);font-size:.85rem}
+.k-card .btn{justify-self:start}
+.k-empty{margin-top:1.2rem;color:var(--soft)}
+.k-tools{margin-top:1.6rem}
+@media (min-width:860px){.k-list{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+/* QR cards */
+.qr-head{padding-bottom:1rem!important}
+.qr-head .btn-row{margin-top:1.2rem}
+.qr-sheet{padding-top:1rem!important}
+.qr-grid{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.qr-card{background:#fff;color:#1d2a1c;border:2px solid #1f4d2b;border-radius:18px;padding:1.1rem;display:grid;gap:.5rem;justify-items:center;text-align:center;break-inside:avoid}
+.qr-brand{display:flex;align-items:center;gap:.45rem;font-family:var(--display);font-size:1rem}
+.qr-brand svg{width:28px;height:28px}
+.qr-meja{font-weight:700;color:#4b5a49}
+.qr-meja b{font-family:var(--display);font-size:2rem;color:#1f4d2b;font-weight:400}
+.qr-code{width:100%;max-width:190px;padding:12px;background:#fff}
+.qr-code svg{width:100%;height:auto}
+.qr-cta{font-weight:800;font-size:.95rem;line-height:1.3}
+.qr-small{font-size:.75rem;color:#4b5a49}
+@media print{.qr-head,footer{display:none}.qr-sheet{padding:0!important}body{background:#fff}.qr-grid{grid-template-columns:repeat(2,1fr);width:100%}}
