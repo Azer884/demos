@@ -159,6 +159,8 @@ section[hidden]{display:none}
 @media (max-width:640px){.lang-long{display:none}.lang-short{display:inline}.lang-btn{padding:.45rem .6rem}.bar-cta{padding:.5rem .8rem}}
 html[lang^="zh"] body{font-family:var(--body),"PingFang SC","Hiragino Sans GB","Noto Sans SC","Microsoft YaHei",sans-serif}
 html[lang^="zh"] h1,html[lang^="zh"] h2,html[lang^="zh"] h3{font-family:var(--display),"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;letter-spacing:0}
+html[lang="ms"] .dish .ph::after{content:"Foto"}
+html[lang^="zh"] .dish .ph::after{content:"照片"}
 
 /* Site */
 .band .btn-line:hover{background:rgba(255,255,255,.12)}.steam path{stroke-dasharray:60 200;animation:steam 3.2s linear infinite}
