@@ -201,4 +201,6 @@ html[lang="ms"] .dish .ph::after{content:"Foto"}
 .m-pair figcaption{display:grid;gap:.15rem}
 .m-pair figcaption b{font-size:1.05rem}
 .m-pair figcaption span{color:var(--soft);font-size:.92rem}
-.band .btn-main{background:#ffd23f;color:#1b1125}.band .btn-main:hover{background:#ffe27a}
+.band .btn-main{background:#ffd23f;color:#1b1125}.band .btn-main:hover{background:#ffe27a}/* Phone top bar: put the long name on two lines instead of cutting it off */
+@media (max-width:640px){.topbar .wrap{gap:.6rem}.brand{font-size:1rem;gap:.5rem}.brand span{white-space:normal;width:min-content;line-height:1.12;overflow:visible}}
+@media (max-width:359px){.brand{font-size:.85rem}.brand svg{width:28px;height:28px}.bar-cta{padding:.5rem .7rem}}
