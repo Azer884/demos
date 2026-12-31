@@ -28,6 +28,8 @@
   const raw = new URLSearchParams(location.search).get('meja') || '';
   const table = /^[A-Za-z0-9-]{1,6}$/.test(raw) ? raw.toUpperCase() : null;
   let current = 'menu', lastId = null;
+  // Remember this table's latest order, so a reload or a trip to another page comes back to it until it is served
+  const LAST = 'ndp-demo-last-' + (table || 'Demo');
 
   function drawMenu() {
     const tag = it => it.price === 'size' ? t('bySize') : typeof it.price === 'number' ? rm(it.price) : 'RM ––';
@@ -102,7 +104,7 @@
       list.push({ id, table: table || 'Demo', at: Date.now(), status: allKnown ? 'bil' : 'harga', note: $('t-note').value.trim(), items,
         bill: allKnown ? Math.round(items.reduce((a, i) => a + i.price, 0) * 100) / 100 : null, paidBy: null });
       save(list);
-      lastId = id;
+      lastId = id; try { localStorage.setItem(LAST, id); } catch {}
       sendBtn.disabled = false; sendBtn.textContent = t('toPay');
       ITEMS.forEach(it => { qty[it.id] = 0; }); $('t-note').value = '';
       track(true); go('done');
@@ -155,4 +157,9 @@
   $('again').addEventListener('click', () => go('menu'));
   document.addEventListener('langchange', () => { drawMenu(); labels(); track(true); render(); });
   drawMenu(); labels(); render();
+  try {
+    const keep = localStorage.getItem(LAST);
+    const o = keep && load().find(x => x.id === keep);
+    if (o && o.status !== 'siap') { lastId = keep; track(true); go('done'); }
+  } catch {}
 })();
