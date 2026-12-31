@@ -1,9 +1,11 @@
 (() => {
-  // Demo table ordering. Orders are kept in this browser's localStorage; nothing is sent anywhere.
+  // Demo table ordering: order, pay (on the phone or at the counter), and only then does the kitchen get it.
+  // Orders are kept in this browser's localStorage; nothing is sent anywhere and no payment is taken.
+  // Status: harga (counter prices the by-weight items) -> bil (bill ready, waiting for payment) -> baru (paid, new in the kitchen) -> masak -> siap
   document.documentElement.classList.remove('no-js');
   const t = k => window.NDP.t(k);
-  const KEY = 'ndp-demo-orders';
-  // price: number in RM once the shop confirms it, null while unknown, 'size' for seafood priced by size
+  const KEY = 'ndp-demo-orders-v3';
+  // price: number in RM once the shop confirms it, null while unknown, 'size' for seafood priced by weight
   const MENU = [
     { group: 'groupSets', items: [
       { id: 'dulang', name: 'Nasi dulang', desc: 'd_dulang', price: null },
@@ -18,8 +20,9 @@
   ];
   const ITEMS = MENU.flatMap(g => g.items);
   const qty = {};
-  const rm = n => 'RM' + n.toFixed(2);
+  const rm = n => 'RM' + Number(n).toFixed(2);
   const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const raw = new URLSearchParams(location.search).get('meja') || '';
@@ -84,10 +87,7 @@
 
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch {} };
-  function doneIntro() {
-    if (!lastId) return;
-    $('d-intro').innerHTML = t('doneIntro').replace('{id}', '#' + lastId).replace('{table}', table || t('demoWord'));
-  }
+  const nextId = list => 'A' + String(101 + list.reduce((m, o) => Math.max(m, parseInt(String(o.id).slice(1), 10) - 100 || 0), 0));
 
   const sendBtn = $('send-btn');
   sendBtn.addEventListener('click', () => {
@@ -95,32 +95,64 @@
     sendBtn.disabled = true; sendBtn.textContent = t('paying');
     setTimeout(() => {
       const list = load();
-      const id = 'A' + String(101 + list.reduce((m, o) => Math.max(m, parseInt(String(o.id).slice(1), 10) - 100 || 0), 0));
-      list.push({ id, table: table || 'Demo', at: Date.now(), status: 'baru', note: $('t-note').value.trim(),
-        items: tt.chosen.map(it => ({ name: it.name, qty: qty[it.id], size: it.price === 'size', price: typeof it.price === 'number' ? it.price * qty[it.id] : null })) });
+      const id = nextId(list);
+      const items = tt.chosen.map(it => ({ name: it.name, qty: qty[it.id], size: it.price === 'size', price: typeof it.price === 'number' ? it.price * qty[it.id] : null }));
+      // Every price known: the bill is ready at once. Otherwise the counter weighs and prices it first.
+      const allKnown = items.every(i => typeof i.price === 'number');
+      list.push({ id, table: table || 'Demo', at: Date.now(), status: allKnown ? 'bil' : 'harga', note: $('t-note').value.trim(), items,
+        bill: allKnown ? Math.round(items.reduce((a, i) => a + i.price, 0) * 100) / 100 : null, paidBy: null });
       save(list);
-      lastId = id; doneIntro();
+      lastId = id;
       sendBtn.disabled = false; sendBtn.textContent = t('toPay');
       ITEMS.forEach(it => { qty[it.id] = 0; }); $('t-note').value = '';
-      track(); go('done');
+      track(true); go('done');
     }, reduce ? 200 : 900);
   });
 
-  const ORDER = ['baru', 'masak', 'siap', 'bil', 'bayar'];
-  function track() {
-    const o = load().find(x => x.id === lastId); if (!o) return;
-    const at = ORDER.indexOf(o.status);
-    $('d-track').querySelectorAll('li').forEach((li, i) => { li.classList.toggle('done', i <= at); li.classList.toggle('now', i === at); });
-    const billed = typeof o.bill === 'number' && at >= 3;
-    $('d-bill').hidden = !billed;
-    if (billed) {
-      $('d-bill-sum').textContent = rm(o.bill);
-      $('d-bill-note').textContent = o.status === 'bayar' ? t('s_bayar') : t('billAtCashier').replace('{id}', '#' + o.id);
-    }
+  // Done view: waiting for the bill, then pay, then follow the kitchen
+  const ORDER = ['harga', 'bil', 'baru', 'masak', 'siap'];
+  let lastSig = '';
+  function panel() {
+    const m = (document.querySelector('input[name="pm"]:checked') || {}).value;
+    $('d-panel').textContent = t(m === 'fpx' ? 'fpxPanel' : m === 'card' ? 'cardPanel' : 'dnPanel');
   }
+  function track(force) {
+    const o = load().find(x => x.id === lastId); if (!o) return;
+    const sig = JSON.stringify(o) + window.NDP.lang;
+    if (!force && sig === lastSig) return;
+    lastSig = sig;
+    $('d-intro').innerHTML = t('doneIntro').replace('{id}', '#' + esc(o.id)).replace('{table}', esc(o.table === 'Demo' ? t('demoWord') : o.table));
+    const at = Math.max(0, ORDER.indexOf(o.status));
+    $('d-track').querySelectorAll('li').forEach((li, i) => { li.classList.toggle('done', i <= at); li.classList.toggle('now', i === at); });
+    $('d-wait').hidden = o.status !== 'harga';
+    $('d-pay').hidden = o.status !== 'bil';
+    $('d-paid').hidden = at < 2;
+    if (o.status === 'bil') {
+      $('d-bill-sum').textContent = rm(o.bill);
+      $('d-lines').innerHTML = o.items.map(i => `<li><span>${i.qty} × ${esc(i.name)}</span><span>${rm(i.price)}</span></li>`).join('');
+      $('pay-btn').textContent = t('payBtn').replace('{sum}', rm(o.bill));
+      $('d-counter').innerHTML = t('orCounter').replace('{id}', '#' + esc(o.id));
+      panel();
+    }
+    if (at >= 2) $('d-paid').innerHTML = t(o.paidBy === 'phone' ? 'paidPhone' : 'paidCounter');
+  }
+  document.querySelector('.pay-opts').addEventListener('change', panel);
+  const payBtn = $('pay-btn');
+  payBtn.addEventListener('click', () => {
+    const list = load(); const o = list.find(x => x.id === lastId);
+    if (!o || o.status !== 'bil') return track(true);
+    payBtn.disabled = true; payBtn.textContent = t('payWait');
+    setTimeout(() => {
+      const l = load(); const x = l.find(y => y.id === lastId);
+      if (x && x.status === 'bil') { x.status = 'baru'; x.paidBy = 'phone'; x.paidAt = Date.now(); save(l); }
+      payBtn.disabled = false;
+      track(true);
+      $('done-title').focus({ preventScroll: true });
+    }, reduce ? 200 : 1200);
+  });
   addEventListener('storage', e => { if (e.key === KEY) track(); });
-  setInterval(track, 2500);
+  setInterval(() => track(), 2500);
   $('again').addEventListener('click', () => go('menu'));
-  document.addEventListener('langchange', () => { drawMenu(); labels(); doneIntro(); track(); render(); });
+  document.addEventListener('langchange', () => { drawMenu(); labels(); track(true); render(); });
   drawMenu(); labels(); render();
 })();

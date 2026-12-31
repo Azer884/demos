@@ -106,3 +106,18 @@
 .k-bill-sum{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;font-weight:700}
 .k-bill-sum strong{font-size:1.15rem}
 .k-amt{color:var(--soft);font-variant-numeric:tabular-nums;margin-left:.3rem}
+/* pay-first-v3: order, pay, then the kitchen */
+.pay-box{width:100%;text-align:left}
+.pay-box .basket-lines.big{margin-top:.8rem}
+fieldset.pay-opts{display:grid;gap:.6rem;border:0;padding:0;margin:1.2rem 0 0;min-width:0}
+fieldset.pay-opts legend{font-weight:800;margin-bottom:.6rem;padding:0}
+.pay-panel{justify-items:start;text-align:left}
+.or-counter{margin-top:1rem;padding:.8rem 1rem;border-radius:12px;border:1.5px dashed var(--line);color:var(--ink);line-height:1.5}
+.paid-box{background:#e8f3e4;border-color:#3f8a46;color:#1d3a20;width:100%}
+#d-wait{width:100%}
+.k-card.c-harga{border-left-color:#d4631f}
+.k-card.c-bil{border-left-color:#e2b54a}
+.k-card.c-baru,.k-card.c-masak{border-left-color:#3f8a46}
+.k-card.c-siap{border-left-color:#8a8f80;opacity:.75}
+.k-card.s-baru{border-left-color:#e2b54a}
+.k-card.s-siap{border-left-color:#8a8f80;opacity:.75}

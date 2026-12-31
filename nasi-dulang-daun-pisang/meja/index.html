@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="../styles.css?v=5">
-<link rel="stylesheet" href="table.css?v=3">
+<link rel="stylesheet" href="table.css?v=4">
 </head>
 <body class="tbl">
 <header class="topbar">
@@ -24,9 +24,9 @@
 
   <section class="view" id="v-menu" aria-labelledby="menu-title">
     <div class="wrap">
-      <p class="kicker" data-i18n="kicker">Scan, choose, pay at your table</p>
+      <p class="kicker" data-i18n="kicker">Scan, order, pay, then the kitchen cooks</p>
       <h1 id="menu-title"><span data-i18n="orderFrom">Order from table</span> <span id="table-num">–</span></h1>
-      <p class="intro" data-i18n="menuIntro">Pick your dulang sets and dishes. Your order goes straight to the kitchen once you pay.</p>
+      <p class="intro" data-i18n="menuIntro">Pick your dulang sets and dishes. Once it is paid, it goes to the kitchen.</p>
       <div class="shop-menu" id="t-menu"><noscript><p class="intro">This page needs JavaScript.</p></noscript></div>
       <p class="note-ph" data-i18n="menuNote">Prices show RM –– until the shop sends its menu.</p>
     </div>
@@ -40,18 +40,32 @@
       <div class="basket-total"><span data-i18n="total">Total</span><strong id="t-sum"></strong></div>
       <p class="basket-help" id="t-help"></p>
       <div class="field"><label for="t-note" data-i18n="noteLabel">Note for the kitchen, if any</label><input id="t-note" type="text" data-i18n-ph="notePh" placeholder="Less spicy, extra ulam"></div>
-      <button class="btn btn-main wide" type="button" id="send-btn" data-i18n="toPay">Send order to kitchen</button>
+      <button class="btn btn-main wide" type="button" id="send-btn" data-i18n="toPay">Place order</button>
     </div>
   </section>
 
   <section class="view" id="v-done" hidden aria-labelledby="done-title">
     <div class="wrap narrow done-wrap">
       <svg class="done-tick" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#3f8a46"/><path d="M19 33l9 9 17-19" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <h1 id="done-title" tabindex="-1" data-i18n="received">Order received</h1>
+      <h1 id="done-title" tabindex="-1" data-i18n="received">Order placed</h1>
       <p class="intro" id="d-intro"></p>
-      <div class="demo-pay" role="note" data-i18n="payLater"><b>Pay at the cashier after your meal.</b></div>
-      <div class="bill-box" id="d-bill" hidden><span data-i18n="billTotal">Your bill</span><strong id="d-bill-sum"></strong><small id="d-bill-note"></small></div>
-      <ol class="track" id="d-track" data-i18n-aria="orderStatus" aria-label="Order status"><li data-s="baru" data-i18n="s_baru">Received</li><li data-s="masak" data-i18n="s_masak">Being prepared</li><li data-s="siap" data-i18n="s_siap">Served</li><li data-s="bil" data-i18n="s_bil">Bill ready</li><li data-s="bayar" data-i18n="s_bayar">Paid at cashier</li></ol>
+      <div class="demo-pay" id="d-wait" role="status" data-i18n="waitBill"></div>
+      <div class="pay-box" id="d-pay" hidden>
+        <div class="bill-box"><span data-i18n="billTotal">Your bill</span><strong id="d-bill-sum"></strong></div>
+        <ul class="basket-lines big" id="d-lines"></ul>
+        <fieldset class="pay-opts">
+          <legend data-i18n="payMethod">Pay on your phone</legend>
+          <label class="pay-opt"><input type="radio" name="pm" value="dn" checked><span><b>DuitNow QR</b><small data-i18n="dnSub">Scan with any banking or e-wallet app</small></span></label>
+          <label class="pay-opt"><input type="radio" name="pm" value="fpx"><span><b>FPX</b><small data-i18n="fpxSub">Online banking</small></span></label>
+          <label class="pay-opt"><input type="radio" name="pm" value="card"><span><b data-i18n="card">Debit or credit card</b><small data-i18n="cardSub">Visa or Mastercard</small></span></label>
+        </fieldset>
+        <p class="pay-panel" id="d-panel" aria-live="polite"></p>
+        <button class="btn btn-main wide" type="button" id="pay-btn">Pay (demo)</button>
+        <div class="demo-pay" role="note" data-i18n="demoPay"></div>
+        <p class="or-counter" id="d-counter"></p>
+      </div>
+      <div class="demo-pay paid-box" id="d-paid" role="status" hidden></div>
+      <ol class="track" id="d-track" data-i18n-aria="orderStatus" aria-label="Order status"><li data-i18n="t_harga">Order placed</li><li data-i18n="t_bil">Bill ready</li><li data-i18n="t_baru">Paid, sent to the kitchen</li><li data-i18n="t_masak">Being prepared</li><li data-i18n="t_siap">Served</li></ol>
       <p class="basket-help" data-i18n="trackHelp"></p>
       <button class="btn btn-line wide" type="button" id="again" data-i18n="again">Order more</button>
     </div>
@@ -62,11 +76,11 @@
 <footer>
   <div class="wrap">
     <strong>Unofficial website demo</strong>
-    <p>This is a design proposal made for Nasi Dulang Daun Pisang Bangi • Al Mubarakah. It is not their official website and is not run by them. No real orders or payments are processed. Payment happens at the cashier after the meal. Prices are placeholders to confirm with the owner.</p>
-    <p class="ver">Version: cashier-flow-v2</p>
+    <p>This is a design proposal made for Nasi Dulang Daun Pisang Bangi • Al Mubarakah. It is not their official website and is not run by them. No real orders or payments are processed. Customers pay first, on their phone or at the counter, and only paid orders reach the kitchen. Prices are placeholders to confirm with the owner.</p>
+    <p class="ver">Version: pay-first-v3</p>
   </div>
 </footer>
-<script src="i18n.js?v=3" defer></script>
-<script src="table.js?v=3" defer></script>
+<script src="i18n.js?v=4" defer></script>
+<script src="table.js?v=4" defer></script>
 </body>
 </html>
