@@ -121,3 +121,5 @@ fieldset.pay-opts legend{font-weight:800;margin-bottom:.6rem;padding:0}
 .k-card.c-siap{border-left-color:#8a8f80;opacity:.75}
 .k-card.s-baru{border-left-color:#e2b54a}
 .k-card.s-siap{border-left-color:#8a8f80;opacity:.75}
+.k-list{align-items:start}
+.done-wrap h1[tabindex="-1"]:focus:not(:focus-visible){outline:none}
