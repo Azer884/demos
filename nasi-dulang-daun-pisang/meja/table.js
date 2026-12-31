@@ -127,6 +127,7 @@
     const at = Math.max(0, ORDER.indexOf(o.status));
     $('d-track').querySelectorAll('li').forEach((li, i) => { li.classList.toggle('done', i <= at); li.classList.toggle('now', i === at); });
     $('d-wait').hidden = o.status !== 'harga';
+    $('d-wait').innerHTML = t(o.items.some(i => i.size) ? 'waitBill' : 'waitBillPlain');
     $('d-pay').hidden = o.status !== 'bil';
     $('d-paid').hidden = at < 2;
     if (o.status === 'bil') {

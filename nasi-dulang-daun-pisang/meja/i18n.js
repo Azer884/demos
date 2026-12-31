@@ -37,6 +37,7 @@
     received: ['Order placed', 'Pesanan dibuat'],
     doneIntro: ['Order <b>{id}</b> for table <b>{table}</b>. The kitchen starts cooking once it is paid.', 'Pesanan <b>{id}</b> untuk meja <b>{table}</b>. Dapur mula masak bila sudah dibayar.'],
     waitBill: ['<b>Your bill is being prepared.</b> The counter is weighing the squid and fish and will send the bill to this page. Then you can pay.', '<b>Bil anda sedang disediakan.</b> Kaunter sedang timbang sotong dan ikan dan akan hantar bil ke halaman ini. Lepas itu anda boleh bayar.'],
+    waitBillPlain: ['<b>Your bill is being prepared.</b> The counter will send it to this page in a moment. Then you can pay.', '<b>Bil anda sedang disediakan.</b> Kaunter akan hantar bil ke halaman ini sekejap lagi. Lepas itu anda boleh bayar.'],
     billTotal: ['Your bill', 'Bil anda'],
     payMethod: ['Pay on your phone', 'Bayar di telefon'],
     dnSub: ['Scan with any banking or e-wallet app', 'Imbas dengan mana-mana app bank atau e-dompet'],
